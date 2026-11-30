@@ -1,0 +1,3 @@
+project_id = "slotin"
+[functions.slotin]
+verify_jwt = false
