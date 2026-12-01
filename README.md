@@ -15,6 +15,18 @@ Slotin adalah aplikasi Android untuk pendaftaran kegiatan kampus. Mahasiswa bisa
 
 Kedua APK versi **0.1.8** dapat dipasang berdampingan. Setiap versi memakai basis data sendiri. [Lihat halaman rilis](https://github.com/looplipop/slotin/releases/tag/v0.1.8).
 
+## Tampilan aplikasi
+
+Tangkapan layar Android berikut menggunakan akun dan kegiatan demo. Klik gambar untuk melihat ukuran aslinya.
+
+| Beranda | Detail kegiatan | Pilih slot |
+| :---: | :---: | :---: |
+| [<img src="assets/screenshots/beranda.png" alt="Beranda" width="240">](assets/screenshots/beranda.png) | [<img src="assets/screenshots/detail.png" alt="Detail kegiatan" width="240">](assets/screenshots/detail.png) | [<img src="assets/screenshots/form.png" alt="Pilih slot" width="240">](assets/screenshots/form.png) |
+
+| Status pendaftaran | Kegiatan yang dibuat | Kelola pendaftar |
+| :---: | :---: | :---: |
+| [<img src="assets/screenshots/riwayat.png" alt="Status pendaftaran" width="240">](assets/screenshots/riwayat.png) | [<img src="assets/screenshots/sayabuat.png" alt="Kegiatan yang dibuat" width="240">](assets/screenshots/sayabuat.png) | [<img src="assets/screenshots/pendaftar.png" alt="Kelola pendaftar" width="240">](assets/screenshots/pendaftar.png) |
+
 ## Coba alur pendaftaran
 
 1. **Sebagai mahasiswa**, pilih **Demo mahasiswa** di layar masuk. Buka kegiatan dari Beranda, lihat tenggat dan sisa kuota, lalu pilih divisi. Isi alasan dan kontak untuk mengirim pendaftaran.
