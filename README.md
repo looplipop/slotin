@@ -1,111 +1,132 @@
+<p align="center"><img src="assets/brand/slotin.png" width="108" alt="Logo aplikasi Slotin"></p>
+
 # Slotin
 
-Aplikasi Android untuk melihat kegiatan kampus, memilih divisi yang masih memiliki kuota, dan memantau status pendaftaran. Aplikasi Flutter memanggil API PHP melalui HTTP. Hanya backend yang mengakses basis data.
+**Temukan kegiatan, amankan slotmu.**
 
-## Menjalankan aplikasi lokal
+Slotin adalah aplikasi Android untuk pendaftaran kegiatan kampus. Mahasiswa bisa mencari kegiatan, memilih divisi yang masih membuka pendaftaran, lalu memantau hasilnya. Penyelenggara bisa menentukan kuota per divisi dan memutuskan pendaftaran langsung dari ponsel. Aplikasi ini dikembangkan untuk UTS Pemrograman Mobile II.
 
-1. Siapkan Flutter, Android SDK, emulator atau ponsel dengan USB debugging, PHP 8 dengan ekstensi PDO MySQL, dan MySQL atau MariaDB.
-2. Buat database kosong bernama `slotin` dengan karakter utf8mb4. Impor `database/schema.sql` satu kali, misalnya dengan `mysql -u nama_pengguna -p slotin < database/schema.sql`. Skema menyediakan dua kegiatan DATA UJI.
-3. Dari direktori proyek, isi variabel lingkungan server pada terminal lokal, lalu jalankan PHP. Gunakan akun yang memiliki izin baca dan tulis pada database ini.
+## Unduh untuk Android
+
+| Pilihan | Kapan digunakan |
+| --- | --- |
+| **[Unduh Slotin Daring](https://github.com/looplipop/slotin/releases/download/v0.1.8/Slotin-Daring.apk)** | Untuk mencoba sendiri atau bersama teman. Cukup pasang APK dan sambungkan ponsel ke internet. |
+| [Unduh Slotin Lokal](https://github.com/looplipop/slotin/releases/download/v0.1.8/Slotin-Release.apk) | Untuk praktikum dengan server PHP dan basis data di komputer. Ikuti panduan koneksi USB di bawah. |
+
+Kedua APK versi **0.1.8** dapat dipasang berdampingan. Setiap versi memakai basis data sendiri. [Lihat halaman rilis](https://github.com/looplipop/slotin/releases/tag/v0.1.8).
+
+## Coba alur pendaftaran
+
+1. **Sebagai mahasiswa**, pilih **Demo mahasiswa** di layar masuk. Buka kegiatan dari Beranda, lihat tenggat dan sisa kuota, lalu pilih divisi. Isi alasan dan kontak untuk mengirim pendaftaran.
+2. Buka **Kegiatan Saya → Saya daftar**. Pendaftaran yang baru dikirim berstatus **Menunggu**. Akun demo juga memuat contoh pendaftaran **Diterima** dan **Ditolak**.
+3. **Sebagai penyelenggara**, keluar melalui Profil dan pilih **Demo penyelenggara**. Buka **Kegiatan Saya → Saya buat**, pilih kegiatan **Pekan Kreatif** milik akun demo, lalu buka daftar pendaftarnya. Pilih pendaftaran berstatus Menunggu untuk menerima atau menolaknya. Saat pendaftaran ditolak, satu tempat kembali tersedia.
+
+Untuk mencoba bersama teman, gunakan **Slotin Daring** di kedua ponsel. Penyelenggara membagikan judul kegiatan beserta nomor demonya agar mahasiswa menemukan kegiatan yang sama. Setelah mahasiswa mendaftar, penyelenggara dapat memuat ulang daftar pendaftar. Gunakan identitas dan kontak simulasi saat mencoba.
+
+## Fitur aplikasi
+
+| Bagian | Yang bisa dilakukan |
+| --- | --- |
+| Beranda dan detail | Menyaring kegiatan menurut jenisnya serta melihat tenggat, divisi, dan kuota yang tersedia. |
+| Pendaftaran | Memilih slot dan mengirim alasan serta kontak. Server memeriksa pendaftaran ganda dan kuota sebelum menyimpan data. |
+| Kegiatan Saya | Memeriksa riwayat pendaftaran atau membuka kegiatan yang dibuat sendiri. |
+| Pengelolaan kegiatan | Membuat kepanitiaan dengan satu divisi, menetapkan kuota, dan meninjau pendaftar sebagai pemilik kegiatan. |
+| Notifikasi dan profil | Melihat ringkasan status, memperbarui profil, atau keluar untuk berganti akun demo. |
+
+## Teknologi dan kode sumber
+
+Antarmuka kedua APK menggunakan **Flutter, Dart, dan Material 3**. Kotlin digunakan pada titik masuk Android. Saat pengguna mengirim formulir, aplikasi menghubungi API melalui HTTP atau HTTPS. API memeriksa permintaan, membaca atau menulis data, lalu mengembalikan hasil untuk ditampilkan.
+
+| Bagian | Implementasi | Lokasi |
+| --- | --- | --- |
+| Aplikasi Android | Layar Flutter, navigasi, akun demo, dan permintaan ke API | [lib](lib/) · [proyek Android](android/) |
+| Server lokal | PHP native dan PDO dengan MySQL atau MariaDB | [backend-api](backend-api/) · [skema dan data uji](database/) |
+| Server daring | Supabase Edge Functions dengan TypeScript dan PostgreSQL | [fungsi API](supabase/functions/slotin/) · [migrasi SQL](supabase/migrations/) |
+| Pengujian | Tes Flutter dan skenario API untuk mahasiswa serta penyelenggara | [test](test/) |
+
+## Menjalankan proyek lokal
+
+Siapkan Flutter, Android SDK, PHP 8 dengan ekstensi PDO MySQL, serta MySQL atau MariaDB. Jalankan perintah berikut dari direktori proyek.
+
+**1. Siapkan basis data.** Buat basis data kosong bernama `slotin` dengan set karakter `utf8mb4`. Impor skema, lalu tambahkan contoh kegiatan jika diperlukan.
 
 ```sh
+mysql -u nama_pengguna -p slotin < database/schema.sql
+mysql -u nama_pengguna -p slotin < database/kegiatan_demo.sql
+```
+
+**2. Jalankan API.** Ganti `nama_pengguna` dengan pengguna basis data lokal. Di terminal Bash, masukkan kata sandinya saat diminta.
+
+```bash
 export SLOTIN_DSN='mysql:host=127.0.0.1;dbname=slotin;charset=utf8mb4'
 export SLOTIN_USER='nama_pengguna'
-read -rs SLOTIN_PASSWORD
+read -rsp 'Kata sandi basis data: ' SLOTIN_PASSWORD
+echo
 export SLOTIN_PASSWORD
 php -S 127.0.0.1:8793 -t backend-api
 ```
 
-4. Di terminal kedua, jalankan `flutter pub get`, lalu `flutter devices`. Untuk emulator standar, jalankan `flutter run -d emulator-5554` dengan ID perangkat yang terdeteksi. Alamat bawaan aplikasi adalah `http://10.0.2.2:8793/index.php`.
-5. Untuk ponsel USB, jalankan `adb reverse tcp:8793 tcp:8793`, lalu `flutter run --dart-define=API_URL=http://127.0.0.1:8793/index.php`. Pada Apache, sajikan folder backend-api, teruskan variabel lingkungan ke PHP dan sesuaikan API_URL. HTTP lokal dipakai untuk build debug. Gunakan HTTPS untuk distribusi.
-6. Daftarkan akun DATA UJI, masuk, pilih kegiatan dengan slot tersedia, isi alasan dan kontak, lalu periksa status Menunggu di Kegiatan Saya. Profil dapat diedit melalui tab Profil.
-
-## Pengujian
-
-Jalankan `flutter analyze`, `flutter test`, dan `php -l backend-api/index.php`. Untuk uji HTTP gunakan **database uji terpisah yang baru diimpor**. Jalankan server pengujian dengan empat pekerja melalui `PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8793 -t backend-api` pada Linux, lalu `python3 test/api_blackbox.py`. Uji ini membuat akun dan menghabiskan kuota. Kembalikan konfigurasi server ke basis data demo sebelum presentasi.
-
-## Berkas
-
-- `lib/` berisi antarmuka, model slot dan layanan jaringan.
-- `backend-api/index.php` menangani autentikasi, profil, daftar kegiatan dan transaksi pendaftaran.
-- `database/schema.sql` menyimpan struktur dan data awal.
-- `docs/` memuat laporan PDF, sumber laporan, rincian kode, panduan presentasi, naskah video, audit dan referensi.
-- `test/` memuat tes Flutter, pemeriksaan API dan skrip dokumentasi emulator.
-
-## Melengkapi laporan
-
-Edit identitas, tahun akademik, serta tautan pengumpulan pada `docs/LAPORAN_UTS_PEMROGRAMAN_MOBILE_II.md`. Dari direktori docs, gunakan Pandoc dan XeLaTeX dengan font Times New Roman untuk mengekspor kembali.
+**3. Buka aplikasi.** Di terminal kedua, jalankan `flutter pub get` dan `flutter devices`. Untuk emulator Android standar, gunakan perintah berikut. Sesuaikan ID emulator dengan hasil di komputer.
 
 ```sh
-pandoc LAPORAN_UTS_PEMROGRAMAN_MOBILE_II.md --pdf-engine=xelatex -o LAPORAN_UTS_PEMROGRAMAN_MOBILE_II.pdf
+flutter run -d emulator-5554
 ```
 
-Buka PDF dan periksa cover serta lampiran sebelum mengunggahnya ke LMS. Gunakan basis data uji baru untuk demonstrasi jika seluruh slot telah terisi saat latihan.
-
-Perangkat uji yang digunakan adalah AVD Pixel 3a API 34. Untuk presentasi dengan tampilan emulator, buka AVD melalui Android Studio Device Manager atau jalankan emulator dari Android SDK menggunakan nama AVD yang tersedia pada komputer. Daftar perangkat dapat diperiksa dengan `flutter emulators`. APK debug hasil kompilasi berada di `build/app/outputs/flutter-apk/app-debug.apk` setelah `flutter build apk --debug`.
-
-## Memasang APK release pada ponsel
-
-Kirim berkas `Slotin-Release.apk` kepada pengguna Android, buka APK, lalu pilih **Instal**. Untuk demo dengan backend lokal, jalankan PHP dan database sesuai langkah di atas. Hubungkan ponsel ke komputer server melalui USB, aktifkan USB debugging, izinkan koneksi pada ponsel, lalu jalankan:
+Emulator mengakses API melalui `10.0.2.2:8793`. Untuk ponsel fisik di Linux, aktifkan USB debugging, sambungkan kabel, dan izinkan komputer pada layar ponsel. Skrip berikut memasang APK lokal yang sudah diunduh dan menghubungkan port ponsel dengan server di komputer.
 
 ```sh
-adb devices
-adb reverse tcp:8793 tcp:8793
+bash tools/hubungkan-hp.sh /lokasi/unduhan/Slotin-Release.apk
 ```
 
-Biarkan kabel terhubung selama memakai fitur akun dan kegiatan. Jika beberapa perangkat tersambung, gunakan `adb -s SERIAL reverse tcp:8793 tcp:8793` untuk masing-masing perangkat. Untuk penggunaan jarak jauh, siapkan API HTTPS dan masukkan alamatnya saat membangun APK.
+<details>
+<summary>Pengujian, pembuatan APK, dan pembaruan basis data</summary>
 
-Perintah untuk menghasilkan APK release demo yang sama:
+### Pengujian
 
 ```sh
-flutter build apk --release --dart-define=API_URL=http://127.0.0.1:8793/index.php
+flutter analyze
+flutter test
+php -l backend-api/index.php
 ```
 
-Gradle menggunakan alias `slotin` dari keystore PKCS12 `release.p12` dan membaca sandinya dari berkas lokal `password` di `~/.config/slotin/signing/`. Lokasi dapat diatur melalui `SLOTIN_SIGNING_DIR`. Simpan cadangan privat kedua berkas supaya pembaruan berikutnya dapat dipasang dengan tanda tangan yang sama.
+Untuk pengujian integrasi, gunakan basis data uji tersendiri yang berisi kegiatan contoh. Pengujian membuat akun dan menggunakan kuota. Untuk skenario permintaan bersamaan di Linux, jalankan API dengan empat pekerja.
 
-Pada Linux, setelah server aktif, jalankan `./tools/hubungkan-hp.sh` untuk menyambungkan port, memasang pembaruan, dan membuka Slotin di HP fisik. Skrip memilih perangkat USB meskipun emulator juga aktif. Ulangi setelah kabel dicabut atau HP dimulai ulang. Bila HP hanya muncul sebagai perangkat transfer berkas, aktifkan USB debugging melalui Opsi developer dan izinkan komputer ini pada layar HP.
-
-Versi 0.1.1 menampilkan tenggat pada kartu kegiatan, menyediakan papan ketik sesuai isian, dan menampilkan ringkasan status pendaftaran milik akun pada tab Notifikasi. Ringkasan dibaca saat tab dibuka. Saat pengguna keluar dengan koneksi aktif, API membatalkan token sesi. Video dan lampiran layar laporan UTS mendokumentasikan versi 0.1.0.
-
-## Demo internet 0.1.2
-
-Bagikan **Slotin-Daring.apk** untuk demo dari HP mana pun yang terhubung ke internet. Nama aplikasi Android adalah **Slotin Daring**. Buat akun uji baru karena demo daring mempunyai database sendiri. Formulir menggunakan NIM dan email sebagai pengenal demo, tanpa verifikasi kepemilikan email. Gunakan data simulasi dan kata sandi yang khusus untuk demo.
-
-Layar masuk dan daftar memakai susunan merek, kartu putih di atas gradien, ikon isian dan kontrol tampilan kata sandi yang diadaptasi dari Kelasin. Alur Slotin tetap menggunakan Flutter. Kode UI ada di lib/akses_akun.dart dan lib/screens.dart.
-
-Untuk UTS, aplikasi **Slotin** menggunakan API PHP dan MySQL/MariaDB lokal. Untuk berbagi lewat internet, **Slotin Daring** menggunakan Supabase Edge Functions dan PostgreSQL. Skrip SQL di supabase/migrations membuat tabel privat, pembatasan percobaan autentikasi, dan transaksi kuota. Endpoint membaca token sesi untuk menentukan pemilik data. Tidak ada data akun dari laptop yang diimpor ke cloud.
-
-Build demo daring:
 ```sh
-SLOTIN_CLOUD_BUILD=1 flutter build apk --release --dart-define=API_URL=https://kwmqbixzxkksicqymhqq.supabase.co/functions/v1/slotin
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8793 -t backend-api
 ```
 
-Migrasi dan fungsi telah dipasang pada proyek khusus Slotin. Kelasin menjadi referensi desain saja. ZIP sumber mencakup kedua mode. Laporan awal, video dan tangkapan layar di lampiran menunjukkan progres versi lokal sebelumnya.
-
-## Akun demo per perangkat (versi 0.1.3)
-
-Tekan **Coba akun demo** di layar masuk. Pada pemakaian pertama, aplikasi membuat akun simulasi dengan identitas acak. Pada pemakaian berikutnya, akun yang sama dibuka kembali dengan kredensial yang disimpan di penyimpanan terenkripsi Android. Pendaftaran kegiatan tetap menggunakan kuota dari server. Menghapus data aplikasi atau memasang di HP lain menghasilkan akun demo baru.
-
-Beranda menyediakan filter jenis kegiatan dan tarik untuk menyegarkan daftar. Tanggal pada kartu adalah tenggat pendaftaran. Tab Kegiatan Saya menyediakan tautan ke beranda ketika belum ada pendaftaran.
-
-## Tampilan berdasarkan mockup laporan (0.1.4)
-
-Beranda, Detail kegiatan, Form daftar, dan Kegiatan Saya mengikuti empat rancangan pada dokumen *laporan uts pemrograman mobile 2.docx*. Kuota berasal dari server. Formulir menonaktifkan divisi yang penuh dan membuka riwayat setelah pendaftaran tersimpan. Tab Saya buat menampilkan kegiatan yang dimiliki akun. Pembuatan kegiatan dan persetujuan pendaftar melalui aplikasi masih berada di luar versi ini.
-
-Untuk basis data lokal baru, impor database/schema.sql. Untuk basis data versi 0.1.3, jalankan database/upgrade_0_1_4.sql sekali. Impor database/kegiatan_demo.sql untuk menambahkan contoh kegiatan dan slot saat demonstrasi. Pada versi daring, data contoh berasal dari migrasi Supabase.
-
-Untuk menguji alur tampilan terhadap PHP/MySQL, gunakan basis data uji dengan kegiatan contoh di atas dan minimal satu slot Responden yang tersedia. Setiap eksekusi membuat satu akun uji dan mengambil satu slot.
+Di terminal lain, jalankan pengujian yang dibutuhkan.
 
 ```sh
+python3 test/api_blackbox.py
+python3 test/demo_penyelenggara.py
 flutter test --dart-define=SLOTIN_UJI_LOKAL=true --dart-define=API_URL=http://127.0.0.1:8793/index.php test/alur_api_test.dart
 ```
 
-## Demo mahasiswa dan penyelenggara (0.1.6)
+### APK rilis
 
-Pilih **Demo mahasiswa** untuk membuka tiga contoh riwayat di **Kegiatan Saya → Saya daftar**. Pilih **Demo penyelenggara** untuk membuka **Saya buat**. Kedua akun memakai identitas berbeda yang tersimpan di perangkat. Pada satu HP, keluar lewat Profil untuk berganti akun. Data contoh disiapkan sekali per akun dan mencakup status Menunggu, Diterima, serta Ditolak.
+Gradle membaca keystore PKCS12 bernama `release.p12` dengan alias `slotin` dan berkas sandi `password` dari direktori privat `~/.config/slotin/signing/`. Untuk memakai lokasi lain, atur `SLOTIN_SIGNING_DIR`.
 
-Buka **Pekan Kreatif · Demo …** dari Saya buat. Empat contoh pendaftar sudah tersedia. Terima atau tolak pendaftaran berstatus Menunggu dan konfirmasikan keputusan. Setiap penolakan mengembalikan satu tempat. Dengan dua HP, bagikan judul kegiatan beserta nomornya agar teman bisa mendaftar ke kegiatan yang sama. Tekan ikon muat ulang untuk melihat pendaftar baru. Mahasiswa dapat memeriksa hasilnya dengan membuka kembali Saya daftar. Gunakan identitas simulasi untuk latihan.
+```sh
+# Ponsel USB yang terhubung ke server lokal melalui adb reverse
+flutter build apk --release --dart-define=API_URL=http://127.0.0.1:8793/index.php
 
-Tombol **Buat kegiatan** menerbitkan kepanitiaan dengan satu divisi pilihan dan masa pendaftaran tujuh hari. Hanya pemilik kegiatan yang dapat melihat daftar pendaftar dan mengambil keputusan. Riwayat mahasiswa contoh dan pendaftar contoh disertakan sebagai data latihan.
+# Demo daring
+SLOTIN_CLOUD_BUILD=1 flutter build apk --release --dart-define=API_URL=https://kwmqbixzxkksicqymhqq.supabase.co/functions/v1/slotin
+```
 
-Untuk memperbarui basis data PHP/MySQL versi 0.1.4 atau 0.1.5, impor database/upgrade_0_1_6.sql sekali. Instalasi baru menggunakan database/schema.sql. Uji kedua peran pada server uji dengan python test/demo_penyelenggara.py. Alamat server dapat diatur lewat SLOTIN_TEST_URL.
+### Migrasi instalasi lama
+
+Untuk basis data lokal versi 0.1.3, terapkan [upgrade 0.1.4](database/upgrade_0_1_4.sql), lalu [upgrade 0.1.6](database/upgrade_0_1_6.sql). Instalasi versi 0.1.4 atau 0.1.5 cukup menerapkan upgrade 0.1.6. Instalasi baru menggunakan [schema.sql](database/schema.sql).
+
+</details>
+
+## Perkembangan aplikasi
+
+| Versi | Perubahan |
+| --- | --- |
+| 0.1.1 | Tenggat pada kartu kegiatan dan ringkasan status pada tab Notifikasi. |
+| 0.1.2–0.1.3 | Demo daring dan akun simulasi per perangkat agar aplikasi dapat dicoba melalui internet. |
+| 0.1.4 | Penyesuaian Beranda, Detail Kegiatan, formulir, dan riwayat pendaftaran dengan mockup. |
+| 0.1.6 | Demo mahasiswa dan penyelenggara, pembuatan kegiatan, serta penerimaan dan penolakan pendaftar. |
+| 0.1.8 | Ikon Android terbaru serta distribusi APK daring dan lokal melalui GitHub Releases. |
